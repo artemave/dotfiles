@@ -1,0 +1,23 @@
+#!/bin/sh
+# hop-bwrap-prepare <session_root>: prepare step of hop's bwrap backend.
+set -eu
+root=$1
+
+mkdir -p "$XDG_RUNTIME_DIR/hop/bridge$root" "$XDG_RUNTIME_DIR/hop-bwrap" "$XDG_RUNTIME_DIR/hop-bwrap-agent" ~/.cache/hop
+hop bridge shim --socket "$XDG_RUNTIME_DIR/hop-bridge/api.sock" > ~/.cache/hop/bridge-shim
+chmod +x ~/.cache/hop/bridge-shim
+(umask 077 && secret-tool lookup service claude-code-oauth-token > "$XDG_RUNTIME_DIR/hop-bwrap/claude-token")
+
+# Sandboxes get their own agent holding only the GitHub key: they can push,
+# but can't use the server keys in the main agent.
+export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/hop-bwrap-agent/agent.sock"
+status=0
+ssh-add -l >/dev/null 2>&1 || status=$?
+if [ "$status" = 2 ]; then
+  rm -f "$SSH_AUTH_SOCK"
+  systemd-run --user --quiet --collect --unit=hop-bwrap-ssh-agent ssh-agent -D -a "$SSH_AUTH_SOCK"
+  timeout 5 sh -c 'until [ -S "$SSH_AUTH_SOCK" ]; do sleep 0.05; done'
+fi
+if [ "$status" != 0 ]; then
+  SSH_ASKPASS_REQUIRE=prefer ssh-add ~/.ssh/id_ed25519
+fi

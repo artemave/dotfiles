@@ -1,0 +1,32 @@
+#!/bin/sh
+# hop-bwrap <session_root> <command...>: hop's bwrap backend (docs/bubblewrap.md in hop).
+set -eu
+root=$1
+shift
+exec bwrap --die-with-parent --unshare-user --unshare-pid --unshare-ipc \
+  --ro-bind / / --dev /dev --proc /proc \
+  --bind /tmp /tmp \
+  --tmpfs "$XDG_RUNTIME_DIR" \
+  --overlay-src "$HOME" --tmp-overlay "$HOME" \
+  --tmpfs "$HOME/.ssh" --tmpfs "$HOME/.gnupg" --tmpfs "$HOME/.aws" \
+  --tmpfs "$HOME/.config/gh" --tmpfs "$HOME/.local/share/keyrings" \
+  --tmpfs "$HOME/.mozilla" --tmpfs "$HOME/.docker" \
+  --tmpfs "$HOME/.config/chromium" --tmpfs "$HOME/.config/google-chrome" \
+  --tmpfs "$HOME/.config/BraveSoftware" \
+  --ro-bind /dev/null "$HOME/.netrc" \
+  --tmpfs /etc/ssh/ssh_config.d \
+  --ro-bind-try "$HOME/.ssh/config" "$HOME/.ssh/config" \
+  --ro-bind-try "$HOME/.ssh/known_hosts" "$HOME/.ssh/known_hosts" \
+  --ro-bind-try "$HOME/.ssh/id_ed25519.pub" "$HOME/.ssh/id_ed25519.pub" \
+  --bind "$XDG_RUNTIME_DIR/hop-bwrap-agent" "$XDG_RUNTIME_DIR/ssh-agent" \
+  --setenv SSH_AUTH_SOCK "$XDG_RUNTIME_DIR/ssh-agent/agent.sock" \
+  --ro-bind /dev/null "$HOME/.claude/.credentials.json" \
+  --bind "$HOME/.claude/projects" "$HOME/.claude/projects" \
+  --bind "$HOME/.claude/history.jsonl" "$HOME/.claude/history.jsonl" \
+  --bind "$HOME/.histfile" "$HOME/.histfile" \
+  --setenv CLAUDE_CODE_OAUTH_TOKEN "$(cat "$XDG_RUNTIME_DIR/hop-bwrap/claude-token")" \
+  --bind "$root" "$root" \
+  --bind "$XDG_RUNTIME_DIR/hop/bridge$root" "$XDG_RUNTIME_DIR/hop-bridge" \
+  --ro-bind "$HOME/.cache/hop/bridge-shim" "$(command -v hop)" \
+  --chdir "$root" \
+  "$@"

@@ -41,9 +41,8 @@ teardown              = "$HOME/projects/devcontainers/kitty/dc down"
 interactive_prefix    = "$HOME/projects/devcontainers/kitty/dc exec"
 noninteractive_prefix = "$HOME/projects/devcontainers/kitty/dc exec-T"
 
-# Matches every project not listed, so it must stay the last backend.
+# No activate: pin it with `hop --backend devcontainer`.
 [backends.devcontainer]
-activate              = """case "$PWD" in "$HOME/projects/dotfiles"|"$HOME/projects/artwall") false ;; esac"""
 prepare               = [
   "$HOME/projects/dotfiles/devcontainer/up",
   """hop bridge shim --socket /run/hop/api.sock \\
@@ -64,6 +63,14 @@ port_translate        = """
     | xargs -r -I@ podman port @ {port} \\
     | cut -d: -f2
 """
+
+# Matches every project not listed, so it must stay the last backend.
+[backends.bwrap]
+activate              = """case "$PWD" in "$HOME/projects/dotfiles"|"$HOME/projects/artwall") false ;; esac"""
+prepare               = "$HOME/projects/dotfiles/.config/hop/hop-bwrap-prepare {session_root}"
+# Per-window limits, so a runaway build or test run can't take the desktop down.
+interactive_prefix    = "systemd-run --user --scope --quiet --collect -p MemoryMax=24G -p TasksMax=8192 $HOME/projects/dotfiles/.config/hop/hop-bwrap {session_root}"
+noninteractive_prefix = "$HOME/projects/dotfiles/.config/hop/hop-bwrap {session_root}"
 
 [layouts.rails]
 activate = "test -f bin/rails"
