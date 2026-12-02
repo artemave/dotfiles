@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Start restricted-socket unless it's running. Over `hop ssh` there's no
+# WAYLAND_DISPLAY, so the mounted directory stays empty.
+set -euo pipefail
+
+[[ -n ${WAYLAND_DISPLAY:-} ]] || exit 0
+systemctl --user is-active --quiet devcontainer-wayland && exit 0
+systemd-run --user --quiet --collect --unit=devcontainer-wayland \
+  --setenv=WAYLAND_DISPLAY="$WAYLAND_DISPLAY" \
+  "$(dirname "$(realpath "$0")")/restricted-socket"

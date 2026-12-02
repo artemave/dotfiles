@@ -29,10 +29,11 @@ services:
       # sessions or the host.
       - ${XDG_RUNTIME_DIR}/hop/bridge${REPO:-${COMPOSE_PROJECT_DIR}}:/run/hop
       # Lets in-container GUI apps (the browser xdg-open launches for OAuth
-      # logins) show windows on the host. Over `hop ssh` the remote has no
-      # WAYLAND_DISPLAY, so this binds /dev/null instead (podman refuses a
-      # missing bind source) and WAYLAND_DISPLAY below stays empty.
-      - ${WAYLAND_DISPLAY:+${XDG_RUNTIME_DIR}/}${WAYLAND_DISPLAY:-/dev/null}:/run/wayland.sock
+      # logins) show windows on the host, through wayland/restricted-socket so
+      # they can't type into, capture or read other windows. The directory,
+      # not the socket, so restarting the socket doesn't break running
+      # containers. Over `hop ssh` it's empty and WAYLAND_DISPLAY below too.
+      - ${XDG_RUNTIME_DIR}/devcontainer-wayland:/run/wayland
       # Expose kitty's terminfo so TERM=xterm-kitty inside the container has a
       # description to look up. Without it ncurses falls back to the basic
       # xterm entry (8 colors, no italics, no undercurl).
@@ -65,7 +66,7 @@ services:
       AWS_VAULT_BACKEND: file
       AWS_VAULT_FILE_DIR: /home/dev/.cache/awsvault
       AWS_VAULT_FILE_PASSPHRASE: ""
-      WAYLAND_DISPLAY: ${WAYLAND_DISPLAY:+/run/wayland.sock}
+      WAYLAND_DISPLAY: ${WAYLAND_DISPLAY:+/run/wayland/wayland.sock}
       # Pass kitty's terminal capabilities through to in-container apps; the
       # corresponding terminfo entry is bind-mounted above.
       TERM: ${TERM:-xterm-256color}

@@ -27,6 +27,7 @@ if [[ -n $cid ]]; then
 fi
 
 "$devcontainer_dir/secrets-proxy/refresh-secrets"
+"$devcontainer_dir/wayland/start"
 "$devcontainer_dir/register-checkout" "$PWD"
 GITHUB_REPO="$("$devcontainer_dir/github-repo" "$PWD")"
 export GITHUB_REPO

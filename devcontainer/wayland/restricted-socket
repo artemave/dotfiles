@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Serve $XDG_RUNTIME_DIR/devcontainer-wayland/wayland.sock for devcontainers.
+
+Clients connecting through it are put in a Wayland security context, for which
+Sway hides its privileged protocols: virtual keyboard and pointer, input
+method, screen capture, clipboard control and window management. Sway keeps
+the socket only while this process runs.
+"""
+
+import os
+import socket
+import struct
+import sys
+from pathlib import Path
+
+DISPLAY = 1
+
+runtime_dir = Path(os.environ["XDG_RUNTIME_DIR"])
+socket_path = runtime_dir / "devcontainer-wayland" / "wayland.sock"
+
+
+def string(value: str) -> bytes:
+    data = value.encode() + b"\0"
+    return struct.pack("<I", len(data)) + data + b"\0" * (-len(data) % 4)
+
+
+def message(obj: int, opcode: int, body: bytes = b"") -> bytes:
+    return struct.pack("<II", obj, ((8 + len(body)) << 16) | opcode) + body
+
+
+def events(display: socket.socket):
+    buf = b""
+    while chunk := display.recv(65536):
+        buf += chunk
+        while len(buf) >= 8:
+            obj, size_opcode = struct.unpack("<II", buf[:8])
+            size = size_opcode >> 16
+            if len(buf) < size:
+                break
+            body, buf = buf[8:size], buf[size:]
+            if obj == DISPLAY and size_opcode & 0xFFFF == 0:
+                length = struct.unpack("<I", body[8:12])[0]
+                sys.exit(f"wayland error: {body[12:12 + length - 1].decode()}")
+            yield obj, size_opcode & 0xFFFF, body
+
+
+def new_id() -> int:
+    global last_id
+    last_id += 1
+    return last_id
+
+
+def roundtrip():
+    callback = new_id()
+    display.sendall(message(DISPLAY, 0, struct.pack("<I", callback)))
+    for obj, opcode, body in stream:
+        if obj == callback:
+            return
+        yield obj, opcode, body
+    sys.exit("compositor closed the connection")
+
+
+display = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+display.connect(str(runtime_dir / os.environ["WAYLAND_DISPLAY"]))
+stream = events(display)
+# The compositor requires new object ids in order, without gaps.
+last_id = DISPLAY
+
+REGISTRY = new_id()
+display.sendall(message(DISPLAY, 1, struct.pack("<I", REGISTRY)))
+manager_name = None
+for obj, opcode, body in roundtrip():
+    if obj == REGISTRY and opcode == 0:
+        length = struct.unpack("<I", body[4:8])[0]
+        if body[8:8 + length - 1] == b"wp_security_context_manager_v1":
+            manager_name = struct.unpack("<I", body[:4])[0]
+if manager_name is None:
+    sys.exit("compositor has no wp_security_context_manager_v1")
+
+MANAGER = new_id()
+display.sendall(message(REGISTRY, 0, struct.pack("<I", manager_name) + string("wp_security_context_manager_v1") + struct.pack("<II", 1, MANAGER)))
+
+socket_path.parent.mkdir(exist_ok=True)
+socket_path.unlink(missing_ok=True)
+listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+listener.bind(str(socket_path))
+listener.listen()
+# Sway drops the listener once every write end of this pipe is closed.
+close_read, close_write = os.pipe()
+
+CONTEXT = new_id()
+display.sendmsg(
+    [message(MANAGER, 1, struct.pack("<I", CONTEXT))],
+    [(socket.SOL_SOCKET, socket.SCM_RIGHTS, struct.pack("<ii", listener.fileno(), close_read))],
+)
+display.sendall(
+    message(CONTEXT, 1, string("devcontainer"))
+    + message(CONTEXT, 2, string("devcontainer"))
+    + message(CONTEXT, 4)
+)
+for _ in roundtrip():
+    pass
+listener.close()
+os.close(close_read)
+print(f"serving {socket_path}", flush=True)
+
+for _ in stream:
+    pass
