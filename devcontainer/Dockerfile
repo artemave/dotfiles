@@ -139,6 +139,10 @@ RUN xdg-mime default imv.desktop \
 
 RUN bw config server https://vault.bitwarden.eu
 
+# The Firefox profile mount would create its parents as root.
+RUN mkdir -p /home/dev/.mozilla/firefox
+COPY --from=dotfiles devcontainer/firefox-policies.json /opt/firefox-devedition/distribution/policies.json
+
 COPY --from=dotfiles --chown=dev:dev devcontainer/entrypoint.sh /home/dev/devcontainer-entrypoint
 RUN chmod +x /home/dev/devcontainer-entrypoint
 

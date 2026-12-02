@@ -23,7 +23,11 @@ services:
       # one slug. REPO comes from the external `dc` wrappers, whose compose
       # files live outside the project.
       - ${HOME}/.claude/devcontainer-projects${REPO:-${COMPOSE_PROJECT_DIR}}:/home/dev/.claude/projects:rw
-      - ${HOME}/.mozilla/firefox:/home/dev/.firefox.host:ro
+      # The browser for OAuth logins gets a profile of its own, never the host
+      # one, whose cookies and saved passwords open every account. One per
+      # checkout, since two Firefoxes can't share a profile; it outlives
+      # recreates, so each checkout logs in once.
+      - ${HOME}/.local/share/devcontainer-firefox${REPO:-${COMPOSE_PROJECT_DIR}}:/home/dev/.mozilla/firefox/dev-edition-default
       - ${HOME}/.aws/config:/home/dev/.aws/config:ro
       # Only this session's hop bridge socket: calls on it can't reach other
       # sessions or the host.
