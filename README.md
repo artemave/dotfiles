@@ -15,10 +15,24 @@ cd myrcs
 ./install.sh -system
 ```
 
-`-packages` dnf-installs whatever is missing out of zsh, python3-pip, procps-ng
-and file, installs Homebrew into `/home/linuxbrew/.linuxbrew` if it isn't
-there, and then `brew bundle`s the `Brewfile`. Sudo is needed only for the
-missing dnf packages and for Homebrew's first install.
+`-packages` runs the two scripts in `packages/`:
+
+- `packages/host` dnf-installs whatever is missing out of zsh, python3-pip,
+  procps-ng and file, installs Homebrew into `/home/linuxbrew/.linuxbrew` if it
+  isn't there, and then `brew bundle`s `packages/Brewfile`. Sudo is needed only
+  for the missing dnf packages and for Homebrew's first install.
+- `packages/tools` installs user-level tools: pip packages, zsh plugins, fzf
+  and tpm.
+
+`-dots` only symlinks config into `$HOME`; it installs nothing and needs no
+network.
+
+The devcontainer image runs `packages/tools` but installs its system packages
+itself. It doesn't contain the dotfiles: the repo is mounted read-only at
+`/home/dev/dotfiles` and the entrypoint runs `-dots` on every container start.
+Package layers stay cached through config edits, and containers use the host's
+working tree, uncommitted changes included: edits to existing files show up
+immediately, new files at the next container start.
 
 `-system` installs hyprlock (screen locker, from the lionheartp/Hyprland COPR)
 and mirrors everything under `system/` to its absolute path (e.g.

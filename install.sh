@@ -61,33 +61,11 @@ command -v git &> /dev/null || fail "Install git first"
 
 case $1 in
   -packages)
-    missing=()
-    for pkg in zsh python3-pip procps-ng file; do
-      rpm -q "$pkg" &> /dev/null || missing+=("$pkg")
-    done
-    if (( ${#missing[@]} )); then
-      sudo dnf install -y "${missing[@]}"
-    fi
-
-    brew=/home/linuxbrew/.linuxbrew/bin/brew
-    if [[ ! -x $brew ]]; then
-      NONINTERACTIVE=1 bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-    fi
-    $brew bundle --file "$(pwd)/Brewfile"
+    ./packages/host
+    ./packages/tools
     ;;
 
   -dots)
-
-    if [[ $(uname) == "Linux" ]]; then
-      if ! python3 -m pip list | grep i3ipc > /dev/null; then
-        python3 -m pip install --user --break-system-packages --upgrade i3ipc
-      fi
-    fi
-
-    if ! python3 -m pip list | grep pynvim > /dev/null; then
-      python3 -m pip install --user --break-system-packages --upgrade pynvim
-    fi
-
     for file in "${dotfiles[@]}"; do
       ln -f -s "$(pwd)/$file" ~/
     done
@@ -115,39 +93,7 @@ case $1 in
       ln -f -s $file ~/.ssh
     done
 
-    # if [[ ! -d ~/.config/i3blocks-contrib ]]; then
-    #   git clone https://github.com/vivien/i3blocks-contrib.git ~/.config/i3blocks-contrib
-    # fi
-
     mkdir -p $projects_dir
-
-    if [[ ! -d $HOME/.zsh/completion ]]; then
-      git clone https://github.com/zsh-users/zsh-completions.git $HOME/.zsh/completion
-    fi
-
-    zsh_plugins_dir="$HOME/.zsh/plugins"
-    mkdir -p "$zsh_plugins_dir"
-
-    if [[ ! -d $zsh_plugins_dir/zsh-autosuggestions ]]; then
-      git clone https://github.com/zsh-users/zsh-autosuggestions.git "$zsh_plugins_dir/zsh-autosuggestions"
-    fi
-
-    if [[ ! -d $zsh_plugins_dir/fast-syntax-highlighting ]]; then
-      git clone https://github.com/zdharma/fast-syntax-highlighting.git "$zsh_plugins_dir/fast-syntax-highlighting"
-    fi
-
-    if [[ ! -d $zsh_plugins_dir/zsh-ai-cmd ]]; then
-      git clone https://github.com/kylesnowschwartz/zsh-ai-cmd.git "$zsh_plugins_dir/zsh-ai-cmd"
-    fi
-
-    if [[ ! -d ~/.fzf ]]; then
-      git clone --depth 1 https://github.com/junegunn/fzf.git ~/.fzf
-      ~/.fzf/install --all
-    fi
-
-    if [[ ! -d ~/.tmux/plugins/tpm ]]; then
-      git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
-    fi
 
     if [[ ! -d ~/.local/share/applications ]]; then
       mkdir -p ~/.local/share/applications
@@ -176,10 +122,6 @@ case $1 in
     if [[ $(uname) == "Linux" ]] && [[ -n "${XDG_RUNTIME_DIR:-}" ]]; then
       systemctl --user enable --now gcr-ssh-agent.socket
     fi
-
-    mkdir -p ~/.local/bin
-    curl -fsSL https://raw.githubusercontent.com/dokku/dokku/refs/heads/master/contrib/dokku_client.sh -o ~/.local/bin/dokku
-    chmod +x ~/.local/bin/dokku
 
     ;;
 

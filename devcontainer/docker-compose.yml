@@ -15,6 +15,10 @@ services:
       - nvim-share:/home/dev/.local/share/nvim
       - nvim-cache:/home/dev/.cache/nvim
       - codex:/home/dev/.codex
+      # The entrypoint symlinks these into $HOME, so host edits, uncommitted
+      # included, reach the container. Read-only so a container can't plant
+      # code that the host shell or editor would load.
+      - ${HOME}/projects/dotfiles:/home/dev/dotfiles:ro
       - ${HOME}/.claude.json:/home/dev/.claude.json.host:ro
       # Persist Claude Code transcripts (the `--resume` history) across container
       # recreates. The container cwd is always /workspace, so its resume slug is

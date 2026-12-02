@@ -1,0 +1,36 @@
+#!/bin/bash
+set -ex -o pipefail
+
+if [[ $(uname) == "Linux" ]]; then
+  if ! python3 -m pip list | grep i3ipc > /dev/null; then
+    python3 -m pip install --user --break-system-packages --upgrade i3ipc
+  fi
+fi
+
+if ! python3 -m pip list | grep pynvim > /dev/null; then
+  python3 -m pip install --user --break-system-packages --upgrade pynvim
+fi
+
+zsh_plugins_dir="$HOME/.zsh/plugins"
+mkdir -p "$zsh_plugins_dir"
+
+if [[ ! -d $zsh_plugins_dir/zsh-autosuggestions ]]; then
+  git clone https://github.com/zsh-users/zsh-autosuggestions.git "$zsh_plugins_dir/zsh-autosuggestions"
+fi
+
+if [[ ! -d $zsh_plugins_dir/fast-syntax-highlighting ]]; then
+  git clone https://github.com/zdharma/fast-syntax-highlighting.git "$zsh_plugins_dir/fast-syntax-highlighting"
+fi
+
+if [[ ! -d $zsh_plugins_dir/zsh-ai-cmd ]]; then
+  git clone https://github.com/kylesnowschwartz/zsh-ai-cmd.git "$zsh_plugins_dir/zsh-ai-cmd"
+fi
+
+if [[ ! -d ~/.fzf ]]; then
+  git clone --depth 1 https://github.com/junegunn/fzf.git ~/.fzf
+  ~/.fzf/install --key-bindings --completion --no-update-rc
+fi
+
+if [[ ! -d ~/.tmux/plugins/tpm ]]; then
+  git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
+fi

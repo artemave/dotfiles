@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+(cd /home/dev/dotfiles && ./install.sh -dots)
+
 # Create a container-local Claude config from the host file (mounted read-only).
 # Strip only the most host-specific fields while keeping account/session state.
 if [[ -f /home/dev/.claude.json.host ]]; then

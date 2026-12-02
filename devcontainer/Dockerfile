@@ -115,8 +115,10 @@ RUN --mount=type=cache,id=dev-base-dnf,target=/var/cache/libdnf5,sharing=locked 
 
 RUN npx skills add vercel-labs/agent-browser -y --agent claude-code --agent codex
 
-COPY --from=dotfiles --chown=dev:dev / /home/dev/dotfiles
-RUN PIP_BREAK_SYSTEM_PACKAGES=1 /bin/bash -lc "cd /home/dev/dotfiles && bash ./install.sh -dots"
+COPY --from=dotfiles --chmod=0755 packages/tools /tmp/packages-tools
+RUN /tmp/packages-tools
+
+RUN mkdir -p /home/dev/.config
 
 RUN xdg-mime default firefox-devedition.desktop \
       text/html \

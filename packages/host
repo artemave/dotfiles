@@ -1,0 +1,16 @@
+#!/bin/bash
+set -ex -o pipefail
+
+missing=()
+for pkg in zsh python3-pip procps-ng file; do
+  rpm -q "$pkg" &> /dev/null || missing+=("$pkg")
+done
+if (( ${#missing[@]} )); then
+  sudo dnf install -y "${missing[@]}"
+fi
+
+brew=/home/linuxbrew/.linuxbrew/bin/brew
+if [[ ! -x $brew ]]; then
+  NONINTERACTIVE=1 bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+fi
+$brew bundle --file "$(dirname "$0")/Brewfile"
