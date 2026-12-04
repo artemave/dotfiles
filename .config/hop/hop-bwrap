@@ -6,7 +6,7 @@ shift
 exec bwrap --die-with-parent --unshare-user --unshare-pid --unshare-ipc \
   --ro-bind / / --dev /dev --proc /proc \
   --bind /tmp /tmp \
-  --tmpfs "$XDG_RUNTIME_DIR" \
+  --tmpfs "$XDG_RUNTIME_DIR" --unsetenv WAYLAND_DISPLAY --unsetenv DISPLAY \
   --overlay-src "$HOME" --tmp-overlay "$HOME" \
   --tmpfs "$HOME/.ssh" --tmpfs "$HOME/.gnupg" --tmpfs "$HOME/.aws" \
   --tmpfs "$HOME/.config/gh" --tmpfs "$HOME/.local/share/keyrings" \
