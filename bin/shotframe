@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# First run: show a draggable transparent frame ($mod+drag to move, Esc to cancel).
+# Second run: screenshot what's inside the frame and open it in swappy.
+# The frame is sized in physical pixels, so the shot is captured 1:1 without rescaling.
+
+set -e
+
+if [ "$1" = --frame ]; then
+  printf '\e[?25l'
+  while IFS= read -rsn1 key; do
+    [ "$key" = $'\e' ] && exit
+  done
+fi
+
+size=${1:-1280x800}
+read -r w h <<<"${size/x/ }"
+
+geometry=$(swaymsg -t get_tree | jq -r '
+  .. | select(.app_id? == "shotframe")
+  | "\(.rect.x + .window_rect.x),\(.rect.y + .window_rect.y) \(.window_rect.width)x\(.window_rect.height)"')
+
+if [ -n "$geometry" ]; then
+  swaymsg '[app_id="shotframe"] kill' >/dev/null
+  sleep 0.2
+  grim -g "$geometry" - | magick - -resize "${w}x${h}!" png:- | swappy -f -
+  exit
+fi
+
+scale=$(swaymsg -t get_outputs | jq '.[] | select(.focused) | .scale')
+lw=$(printf '%.0f' "$(bc -l <<<"$w / $scale")")
+lh=$(printf '%.0f' "$(bc -l <<<"$h / $scale")")
+
+foot --app-id=shotframe -o colors.alpha=0 "$0" --frame &
+
+until swaymsg -t get_tree | jq -e '.. | select(.app_id? == "shotframe")' >/dev/null; do
+  sleep 0.05
+done
+swaymsg "[app_id=\"shotframe\"] resize set $lw $lh, move position center" >/dev/null

@@ -273,6 +273,8 @@ focus_on_window_activation focus
 
 # take screenshot with PrtSc key
 bindsym Print exec 'grim -g "$(slurp)" - | swappy -f -'
+bindsym Shift+Print exec ~/projects/dotfiles/bin/shotframe 1280x800
+for_window [app_id="shotframe"] floating enable, sticky enable, border pixel 3
 # bindsym Print exec flameshot gui
 # bindsym Shift+Print exec flameshot full
 
