@@ -4,3 +4,4 @@ claude claude-code-oauth-token
 atlassian atlassian-api-token
 circleci circleci-token
 rollbar rollbar
+datadog datadog-access-token

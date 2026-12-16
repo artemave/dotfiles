@@ -15,6 +15,7 @@ import inject
 TOKEN = "ghp_realtoken"
 CIRCLECI_TOKEN = "CCIPAT_realtoken"
 ROLLBAR_TOKEN = "rollbar_realtoken"
+DATADOG_TOKEN = "dd_realtoken"
 
 
 @pytest.fixture(autouse=True)
@@ -24,6 +25,7 @@ def assigned_repo(monkeypatch, tmp_path):
     (tmp_path / "github").write_text(TOKEN + "\n")
     (tmp_path / "circleci").write_text(CIRCLECI_TOKEN + "\n")
     (tmp_path / "rollbar").write_text(ROLLBAR_TOKEN + "\n")
+    (tmp_path / "datadog").write_text(DATADOG_TOKEN + "\n")
     monkeypatch.setattr(inject, "SECRETS_DIR", tmp_path)
 
 
@@ -360,3 +362,15 @@ def test_rollbar_access_token_header_to_other_host_is_not_substituted():
     flow = send("GET", "evil.example", "/api/1/items", auth=None, headers=[("X-Rollbar-Access-Token", "proxy-secret-rollbar")])
     assert flow.response is None
     assert flow.request.headers["X-Rollbar-Access-Token"] == "proxy-secret-rollbar"
+
+
+def test_datadog_mcp_bearer_is_substituted():
+    flow = send("POST", "mcp.datadoghq.com", "/v1/mcp", auth="Bearer proxy-secret-datadog")
+    assert flow.response is None
+    assert flow.request.headers["Authorization"] == f"Bearer {DATADOG_TOKEN}"
+
+
+def test_datadog_bearer_to_other_host_is_not_substituted():
+    flow = send("POST", "evil.example", "/v1/mcp", auth="Bearer proxy-secret-datadog")
+    assert flow.response is None
+    assert flow.request.headers["Authorization"] == "Bearer proxy-secret-datadog"

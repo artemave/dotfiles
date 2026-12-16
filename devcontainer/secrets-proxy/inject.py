@@ -22,6 +22,7 @@ HOSTS = {
     "atlassian": (".atlassian.net", "api.atlassian.com"),
     "circleci": ("circleci.com",),
     "rollbar": ("api.rollbar.com",),
+    "datadog": ("mcp.datadoghq.com",),
 }
 
 # The headers a secret's placeholder is swapped in, if not just Authorization.
