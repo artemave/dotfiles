@@ -20,6 +20,9 @@ collections = [
   "Q239303",   # Art Institute of Chicago
   "Q731126",   # J. Paul Getty Museum (Los Angeles)
   "Q49133",    # Museum of Fine Arts, Boston
+  "Q160112",   # Museo del Prado (Madrid) — ~4,000 paintings, 132 Goyas
+  "Q180788",   # National Gallery (London) — ~4,000 paintings
+  "Q160236",   # Metropolitan Museum of Art (New York) — ~8,800 paintings
 ]
 
 # Where the published gallery is uploaded to. Inert — nothing here uploads or
