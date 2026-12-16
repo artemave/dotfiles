@@ -1,0 +1,6 @@
+# Secrets refresh-secrets reads from the keyring: <secret name> <keyring service>
+openai openai-api-key
+claude claude-code-oauth-token
+atlassian atlassian-api-token
+circleci circleci-token
+rollbar rollbar

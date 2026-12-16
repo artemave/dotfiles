@@ -1,4 +1,4 @@
-"""mitmproxy addon: swap placeholder secrets in the Authorization header for real ones.
+"""mitmproxy addon: swap placeholder secrets in auth headers for real ones.
 
 The devcontainer only ever holds ``proxy-secret-<name>`` placeholders. Only
 the hosts listed for a secret are TLS-intercepted; every other connection is
@@ -20,6 +20,14 @@ HOSTS = {
     "claude": ("api.anthropic.com",),
     "github": ("api.github.com", "uploads.github.com", "github.com"),
     "atlassian": (".atlassian.net", "api.atlassian.com"),
+    "circleci": ("circleci.com",),
+    "rollbar": ("api.rollbar.com",),
+}
+
+# The headers a secret's placeholder is swapped in, if not just Authorization.
+HEADERS = {
+    "circleci": ("Circle-Token", "Authorization"),
+    "rollbar": ("X-Rollbar-Access-Token",),
 }
 
 # Swapped only on requests that the secret's policy addon, loaded before this
@@ -65,10 +73,10 @@ def requestheaders(flow: http.HTTPFlow) -> None:
     # request.host is where the request goes; the Host header and SNI are only
     # what the client claims, so a secret is sent only when all three agree.
     host = flow.request.host
-    values = flow.request.headers.get_all("Authorization")
     for name in _secrets_for(host):
         placeholder = f"proxy-secret-{name}"
-        if not any(placeholder in _decoded(v) for v in values):
+        headers = [h for h in HEADERS.get(name, ("Authorization",)) if any(placeholder in _decoded(v) for v in flow.request.headers.get_all(h))]
+        if not headers:
             continue
         host_header = flow.request.host_header
         if host_header is None or url.parse_authority(host_header, check=False)[0] != host or flow.client_conn.sni != host:
@@ -82,5 +90,5 @@ def requestheaders(flow: http.HTTPFlow) -> None:
             _refuse(flow, 502, f"no '{name}' secret on the host (see refresh-secrets)")
             return
         secret = secret_file.read_text().strip()
-        flow.request.headers.set_all("Authorization", [_substitute(v, placeholder, secret) for v in values])
-        values = flow.request.headers.get_all("Authorization")
+        for header in headers:
+            flow.request.headers.set_all(header, [_substitute(v, placeholder, secret) for v in flow.request.headers.get_all(header)])

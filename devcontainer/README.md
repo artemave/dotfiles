@@ -1,5 +1,9 @@
 # devcontainer
 
+## Secrets
+
+The container holds `proxy-secret-<name>` placeholders; `secrets-proxy` swaps in the real values for the hosts `secrets-proxy/inject.py` lists. `secrets-proxy/keyring-services` maps each name to its keyring entry (GitHub's comes from `gh auth token`). Set or rotate one with `secrets-proxy/set-secret <name>`, which prompts for the value and takes effect on the next request, without restarting the container. `set-secret --list` shows which secrets the proxy has.
+
 ## GitHub access
 
 A devcontainer never holds the GitHub token. It sends the `proxy-secret-github` placeholder, and its own `secrets-proxy` (mitmproxy) swaps in the host's `gh auth token` only for requests that `secrets-proxy/github_policy.py` approves. The policy allows exactly one repository: the one the checkout's `origin` points at on the host when `up` (or a `dc up` wrapper) runs, shown as `secrets-proxy: github access → owner/name`. A checkout without a GitHub `origin` gets none. Changing `origin` takes effect on the next `up`.

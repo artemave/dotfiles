@@ -55,6 +55,8 @@ services:
       OPENAI_API_KEY: proxy-secret-openai
       GH_TOKEN: proxy-secret-github
       CLAUDE_CODE_OAUTH_TOKEN: proxy-secret-claude
+      CIRCLE_TOKEN: proxy-secret-circleci
+      ROLLBAR_ACCESS_TOKEN: proxy-secret-rollbar
       HTTPS_PROXY: http://secrets-proxy:8080
       https_proxy: http://secrets-proxy:8080
       NO_PROXY: localhost,127.0.0.1,::1,.localhost

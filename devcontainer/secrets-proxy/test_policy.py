@@ -13,6 +13,8 @@ import github_policy
 import inject
 
 TOKEN = "ghp_realtoken"
+CIRCLECI_TOKEN = "CCIPAT_realtoken"
+ROLLBAR_TOKEN = "rollbar_realtoken"
 
 
 @pytest.fixture(autouse=True)
@@ -20,6 +22,8 @@ def assigned_repo(monkeypatch, tmp_path):
     monkeypatch.setattr(github_policy, "REPO_NAMES", {"acme/allowed", "acme/allowed-old"})
     monkeypatch.setattr(github_policy, "REPO_ID", "1001")
     (tmp_path / "github").write_text(TOKEN + "\n")
+    (tmp_path / "circleci").write_text(CIRCLECI_TOKEN + "\n")
+    (tmp_path / "rollbar").write_text(ROLLBAR_TOKEN + "\n")
     monkeypatch.setattr(inject, "SECRETS_DIR", tmp_path)
 
 
@@ -313,3 +317,46 @@ def test_no_assigned_repo_denies_every_repo(monkeypatch):
 
 def test_denial_bodies_are_json():
     assert json.loads(send("GET", "api.github.com", "/gists").response.content)["status"] == "403"
+
+
+def test_circleci_token_header_is_substituted():
+    flow = send("GET", "circleci.com", "/api/v2/me", auth=None, headers=[("Circle-Token", "proxy-secret-circleci")])
+    assert flow.response is None
+    assert flow.request.headers["Circle-Token"] == CIRCLECI_TOKEN
+
+
+def test_circleci_bearer_authorization_is_substituted():
+    flow = send("GET", "circleci.com", "/api/v3/me", auth="Bearer proxy-secret-circleci")
+    assert flow.response is None
+    assert flow.request.headers["Authorization"] == f"Bearer {CIRCLECI_TOKEN}"
+
+
+def test_circleci_placeholder_in_both_headers_is_substituted():
+    flow = send("GET", "circleci.com", "/api/v2/me", auth="Bearer proxy-secret-circleci", headers=[("Circle-Token", "proxy-secret-circleci")])
+    assert flow.response is None
+    assert flow.request.headers["Authorization"] == f"Bearer {CIRCLECI_TOKEN}"
+    assert flow.request.headers["Circle-Token"] == CIRCLECI_TOKEN
+
+
+def test_circleci_bearer_to_other_host_is_not_substituted():
+    flow = send("GET", "evil.example", "/api/v3/me", auth="Bearer proxy-secret-circleci")
+    assert flow.response is None
+    assert flow.request.headers["Authorization"] == "Bearer proxy-secret-circleci"
+
+
+def test_circleci_token_header_to_other_host_is_not_substituted():
+    flow = send("GET", "evil.example", "/api/v2/me", auth=None, headers=[("Circle-Token", "proxy-secret-circleci")])
+    assert flow.response is None
+    assert flow.request.headers["Circle-Token"] == "proxy-secret-circleci"
+
+
+def test_rollbar_access_token_header_is_substituted():
+    flow = send("GET", "api.rollbar.com", "/api/1/items", auth=None, headers=[("X-Rollbar-Access-Token", "proxy-secret-rollbar")])
+    assert flow.response is None
+    assert flow.request.headers["X-Rollbar-Access-Token"] == ROLLBAR_TOKEN
+
+
+def test_rollbar_access_token_header_to_other_host_is_not_substituted():
+    flow = send("GET", "evil.example", "/api/1/items", auth=None, headers=[("X-Rollbar-Access-Token", "proxy-secret-rollbar")])
+    assert flow.response is None
+    assert flow.request.headers["X-Rollbar-Access-Token"] == "proxy-secret-rollbar"
