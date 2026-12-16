@@ -48,3 +48,7 @@ gh api repos/{owner}/{repo}/commits/"$(git rev-parse HEAD)"/check-runs --jq '.ch
 `git` (clone, fetch, pull, push over HTTPS), `gh pr diff`, `gh run`, `gh workflow` and `gh release` work as usual; any `gh` subcommand that fails with a GraphQL error has a `gh api` REST equivalent. Triggering workflows (`gh workflow run`), draft → ready, auto-merge, resolving review threads, Projects and Discussions are not available.
 
 A `403`, `FORBIDDEN`, `Repository not found` or `Permission … denied` from GitHub on an authenticated request means the operation is outside this container's scope. Don't retry it, re-authenticate or look for another route; tell the user what you were trying to do. The only exception is reading a public repository with tokenless `curl` as shown above.
+
+## Jira
+
+Use `acli` for Jira: reading tickets, comments, transitions. Never say a Jira link is inaccessible — read it with `acli`.
