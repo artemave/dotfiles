@@ -45,7 +45,8 @@
   "alwaysThinkingEnabled": true,
   "modelSettings": {
     "claude-opus-5-5": {
-      "autoCompactWindow": 400000
+      "effortLevel": "high",
+      "autoCompactWindow": "auto"
     }
   },
   "tui": "fullscreen",
