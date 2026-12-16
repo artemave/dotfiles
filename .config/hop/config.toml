@@ -43,7 +43,7 @@ noninteractive_prefix = "$HOME/projects/devcontainers/kitty/dc exec-T"
 
 # Matches every project not listed above.
 [backends.devcontainer]
-activate              = """case "$PWD" in "$HOME/projects/dotfiles"|"$HOME/projects/artwall") false ;; esac"""
+activate              = """case "$PWD" in "$HOME/projects/dotfiles"|"$HOME/projects/artwall"|"$HOME/projects/devcontainers") false ;; esac"""
 prepare               = [
   "$HOME/projects/dotfiles/devcontainer/up",
   """hop bridge shim --socket /run/hop/api.sock \\
