@@ -29,27 +29,16 @@ vim.api.nvim_create_autocmd({ "BufRead" }, {
 
 local _border = "single"
 
-vim.lsp.handlers["textDocument/hover"] = vim.lsp.with(
-  vim.lsp.handlers.hover, {
-    border = _border
-  }
-)
-
-vim.lsp.handlers["textDocument/signatureHelp"] = vim.lsp.with(
-  vim.lsp.handlers.signature_help, {
-    border = _border
-  }
-)
+vim.o.winborder = _border
 
 vim.diagnostic.config({
   underline = false,
-  float={border=_border}
 })
 
 local opts = { noremap=true, silent=true }
 -- vim.api.nvim_set_keymap('n', '<space>e', '<cmd>lua vim.diagnostic.open_float()<CR>', opts)
-vim.api.nvim_set_keymap('n', '[l', '<cmd>lua vim.diagnostic.goto_prev()<CR>', opts)
-vim.api.nvim_set_keymap('n', ']l', '<cmd>lua vim.diagnostic.goto_next()<CR>', opts)
+vim.api.nvim_set_keymap('n', '[l', '<cmd>lua vim.diagnostic.jump({ count = -1, float = true })<CR>', opts)
+vim.api.nvim_set_keymap('n', ']l', '<cmd>lua vim.diagnostic.jump({ count = 1, float = true })<CR>', opts)
 vim.api.nvim_set_keymap('n', '<space>q', '<cmd>lua vim.diagnostic.setloclist()<CR>', opts)
 
 -- Use an on_attach function to only map the following keys
@@ -733,7 +722,7 @@ require("lazy").setup({
           local baleia = require('baleia')
 
           baleia.setup().once(vim.fn.bufnr('%'))
-          vim.api.nvim_buf_set_option(0, 'buftype', 'nowrite')
+          vim.bo.buftype = 'nowrite'
         end
       })
     end
