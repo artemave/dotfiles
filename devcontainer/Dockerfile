@@ -58,6 +58,7 @@ RUN --mount=type=cache,id=dev-base-dnf,target=/var/cache/libdnf5,sharing=locked 
   mesa-dri-drivers \
   dejavu-fonts-all \
   poppler-utils \
+  samba-client \
   zip \
   liberation-fonts
 
