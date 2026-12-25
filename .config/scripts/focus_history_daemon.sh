@@ -13,8 +13,11 @@ fi
 echo $$ > "$PIDFILE"
 
 HISTORY_FILE=/tmp/sway_focus_history
+# Written by switch_to_urgent_or_lru.sh
+DETOURS_FILE=/tmp/sway_focus_detours
 
 : > "$HISTORY_FILE"
+: > "$DETOURS_FILE"
 
 last_con_id=""
 last_time=0
@@ -34,7 +37,10 @@ swaymsg -m -t subscribe '["window"]' | while read -r line; do
 
   now=$(date +%s)
 
-  if [ -n "$last_con_id" ] && [ $((now - last_time)) -ge 2 ]; then
+  if grep -qx "$last_con_id" "$DETOURS_FILE"; then
+    # The detour ends here; a later ordinary visit counts again.
+    sed -i "/^$last_con_id\$/d" "$DETOURS_FILE"
+  elif [ -n "$last_con_id" ] && [ $((now - last_time)) -ge 2 ]; then
     record_focus "$last_con_id"
   fi
 
