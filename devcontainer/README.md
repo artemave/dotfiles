@@ -38,3 +38,13 @@ The workspace `.git` is writable from inside the container, so it can carry hook
 ```sh
 GITHUB_REPO= pytest devcontainer/secrets-proxy   # needs mitmproxy and pytest
 ```
+
+## Home Assistant access
+
+Checkouts listed in `ha-access/checkouts` get `ha-access/docker-compose.yml` on top of their compose files; every other devcontainer has none of it. It gives the container:
+
+- `homeassistant.local` in `/etc/hosts`, at the address the host resolves when `up` runs (mDNS doesn't reach the container).
+- The host's long-lived HA token, read-only at `~/.config/ha-token`. It is the token itself, not a proxy placeholder: HA serves plain HTTP, which `secrets-proxy` doesn't intercept, and SSH into the add-on is full control of HA anyway.
+- `ssh homeassistant.local` as root into the Terminal & SSH add-on, with a key of the checkout's own in `~/.local/share/devcontainer-ha-ssh/<checkout path>/`, mounted read-only at `/run/ha-ssh`. `up` creates the key on its first run and prints the public half; add it to the add-on's `authorized_keys` option. Revoke a checkout by removing its line there. The same run pins the add-on's host key in that directory's `known_hosts`; if the add-on's host key changes, delete that file and run `up` again.
+
+`up` fails for a listed checkout when `homeassistant.local` doesn't resolve on the host.

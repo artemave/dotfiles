@@ -32,4 +32,11 @@ fi
 GITHUB_REPO="$("$devcontainer_dir/github-repo" "$PWD")"
 export GITHUB_REPO
 echo "secrets-proxy: github access → ${GITHUB_REPO:-none}"
+if "$devcontainer_dir/ha-access/enabled" "$PWD"; then
+  "$devcontainer_dir/ha-access/ssh-key" "$PWD"
+  HA_ADDRESS="$(getent ahostsv4 homeassistant.local | awk '{print $1; exit}')" \
+    || { echo "ha-access: can't resolve homeassistant.local" >&2; exit 1; }
+  export HA_ADDRESS
+  echo "ha-access: homeassistant.local → $HA_ADDRESS"
+fi
 "${compose[@]}" up -d --wait

@@ -3,13 +3,21 @@
 # default service when the project has no docker-compose.dev.yml.
 set -euo pipefail
 
+devcontainer_dir="$(dirname "$(realpath "$0")")"
+
 if [[ -f docker-compose.dev.yml ]]; then
-  exec podman-compose -f docker-compose.dev.yml "$@"
+  files=(-f docker-compose.dev.yml)
+else
+  # The compose file lives outside the project, so podman-compose can't derive
+  # the mount source or project name from its location.
+  export REPO="$PWD"
+  COMPOSE_PROJECT_NAME="$(basename "$PWD" | tr A-Z a-z | tr -cd a-z0-9_-)"
+  export COMPOSE_PROJECT_NAME
+  files=(-f "$devcontainer_dir/docker-compose.default.yml")
 fi
 
-# The compose file lives outside the project, so podman-compose can't derive
-# the mount source or project name from its location.
-export REPO="$PWD"
-COMPOSE_PROJECT_NAME="$(basename "$PWD" | tr A-Z a-z | tr -cd a-z0-9_-)"
-export COMPOSE_PROJECT_NAME
-exec podman-compose -f "$(dirname "$(realpath "$0")")/docker-compose.default.yml" "$@"
+if "$devcontainer_dir/ha-access/enabled" "$PWD"; then
+  files+=(-f "$devcontainer_dir/ha-access/docker-compose.yml")
+fi
+
+exec podman-compose "${files[@]}" "$@"

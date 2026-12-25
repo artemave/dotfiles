@@ -1,0 +1,3 @@
+# Checkouts whose devcontainer gets Home Assistant access; ~ is $HOME.
+~/projects/ha
+~/projects/fortochka

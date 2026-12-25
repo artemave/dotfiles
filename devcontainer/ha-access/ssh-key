@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Create, once, the SSH key the devcontainer of the checkout at $1 logs in to
+# homeassistant.local with, and pin the host key it accepts.
+set -euo pipefail
+
+dir="$HOME/.local/share/devcontainer-ha-ssh$1"
+install -d -m 700 "$dir"
+
+if [[ ! -f $dir/id_ed25519 ]]; then
+  ssh-keygen -q -t ed25519 -N '' -C "devcontainer:$(basename "$1")" -f "$dir/id_ed25519"
+  echo "ha-access: add this key to the Terminal & SSH add-on's authorized_keys:"
+  cat "$dir/id_ed25519.pub"
+fi
+
+if [[ ! -s $dir/known_hosts ]]; then
+  ssh-keyscan -q -t ed25519 homeassistant.local > "$dir/known_hosts"
+  if [[ ! -s $dir/known_hosts ]]; then
+    echo "ha-access: no host key from homeassistant.local" >&2
+    exit 1
+  fi
+fi

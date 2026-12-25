@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Succeed when the checkout at $1 is listed in checkouts.
+set -euo pipefail
+
+grep -qxF "$1" <(sed "s|^~/|$HOME/|" "$(dirname "$(realpath "$0")")/checkouts")

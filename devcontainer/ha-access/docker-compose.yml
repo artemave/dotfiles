@@ -1,0 +1,9 @@
+services:
+  devcontainer:
+    # mDNS doesn't reach the container, so `up` resolves the name on the host.
+    extra_hosts:
+      - "homeassistant.local:${HA_ADDRESS:-}"
+    volumes:
+      - ${HOME}/.config/ha-token:/home/dev/.config/ha-token:ro
+      - ${HOME}/.local/share/devcontainer-ha-ssh${REPO:-${COMPOSE_PROJECT_DIR}}:/run/ha-ssh:ro
+      - ${HOME}/projects/dotfiles/devcontainer/ha-access/ssh_config:/etc/ssh/ssh_config.d/40-ha-access.conf:ro

@@ -1,0 +1,6 @@
+Host homeassistant.local
+  User root
+  IdentityFile /run/ha-ssh/id_ed25519
+  IdentitiesOnly yes
+  UserKnownHostsFile /run/ha-ssh/known_hosts
+  StrictHostKeyChecking yes
