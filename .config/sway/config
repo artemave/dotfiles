@@ -73,6 +73,7 @@ exec ~/.config/scripts/focus_history_daemon.sh
 #bindsym $mod+space [urgent=latest] focus
 bindsym $mod+Tab exec ~/.config/scripts/switch_to_urgent_or_lru.sh
 #bindsym $mod+Tab workspace back_and_forth
+bindsym $mod+Shift+Tab exec pkill -x swayview || ~/.local/bin/swayview
 
 # change focus
 bindsym $mod+j focus down
