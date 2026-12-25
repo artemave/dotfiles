@@ -279,6 +279,8 @@ for_window [app_id="shotframe"] floating enable, sticky enable, border pixel 3
 # bindsym Print exec flameshot gui
 # bindsym Shift+Print exec flameshot full
 
+bindsym $mod+v exec voxtype record toggle
+
 # exec flameshot
 
 # exec dropbox start
