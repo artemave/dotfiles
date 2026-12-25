@@ -10,7 +10,9 @@ if [[ ! -d $gitdir ]]; then
   exit 1
 fi
 
-url="$(git config --file "$gitdir/config" --get remote.origin.url || true)"
+# Not the bin/git wrapper: it refuses checkouts whose config it distrusts,
+# which would silently leave the proxy with no repository.
+url="$(/usr/bin/git config --file "$gitdir/config" --get remote.origin.url)" || (( $? == 1 ))
 re='^(https://([^@/]+@)?github\.com/|ssh://git@github\.com(:22)?/|git@github\.com:)([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)$'
 url="${url%/}"
 url="${url%.git}"
