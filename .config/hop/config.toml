@@ -41,6 +41,21 @@ teardown              = "$HOME/projects/devcontainers/kitty/dc down"
 interactive_prefix    = "$HOME/projects/devcontainers/kitty/dc exec"
 noninteractive_prefix = "$HOME/projects/devcontainers/kitty/dc exec-T"
 
+[backends.sdo]
+activate              = "test -f tf_vars.sh && test -d worldpay-relay"
+prepare               = [
+  "$HOME/projects/devcontainers/sdo/dc up",
+  """hop bridge shim --socket /run/hop/api.sock \\
+       | $HOME/projects/devcontainers/sdo/dc exec-T \\
+         sudo install -m 755 /dev/stdin /usr/local/bin/hop""",
+  """cat "$(command -v kitten)" \\
+       | $HOME/projects/devcontainers/sdo/dc exec-T \\
+         sudo install -m 755 /dev/stdin /usr/local/bin/kitten""",
+]
+teardown              = "$HOME/projects/devcontainers/sdo/dc down"
+interactive_prefix    = "$HOME/projects/devcontainers/sdo/dc exec"
+noninteractive_prefix = "$HOME/projects/devcontainers/sdo/dc exec-T"
+
 # Matches every project not listed above.
 [backends.devcontainer]
 activate              = """case "$PWD" in "$HOME/projects/dotfiles"|"$HOME/projects/artwall"|"$HOME/projects/devcontainers") false ;; esac"""
