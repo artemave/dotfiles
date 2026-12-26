@@ -68,6 +68,7 @@ bindsym $mod+Shift+q kill
 # for_window [app_id="^launcher$"] floating enable, sticky enable, resize set 30 ppt 60 ppt, border pixel 10
 # set $menu exec $term --class=launcher -e /home/artem/projects/sway-launcher-desktop/sway-launcher-desktop.sh
 bindsym $mod+d exec vicinae toggle
+bindsym $mod+c exec vicinae deeplink 'vicinae://launch/@artemave/agent-sessions/switch?toggle=true'
 
 exec ~/.config/scripts/focus_history_daemon.sh
 #bindsym $mod+space [urgent=latest] focus

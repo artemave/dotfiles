@@ -1,0 +1,29 @@
+{
+  "$schema": "https://raw.githubusercontent.com/vicinaehq/vicinae/refs/heads/main/extra/schemas/extension.json",
+  "name": "agent-sessions",
+  "title": "Agent Sessions",
+  "description": "Switch to the window of a running Claude or Codex session",
+  "categories": ["Developer Tools"],
+  "license": "MIT",
+  "author": "artemave",
+  "icon": "icon.png",
+  "commands": [
+    {
+      "name": "switch",
+      "title": "Agent sessions",
+      "description": "Switch to the window of a running Claude or Codex session",
+      "mode": "view"
+    }
+  ],
+  "scripts": {
+    "build": "vici build"
+  },
+  "dependencies": {
+    "@vicinae/api": "0.31.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24.9.2",
+    "@types/react": "19.1.17",
+    "typescript": "5.9.2"
+  }
+}

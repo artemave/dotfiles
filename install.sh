@@ -103,6 +103,8 @@ case $1 in
       ln -f -s "$(pwd)/$file" ~/.local/share/applications/
     done
 
+    (cd vicinae/agent-sessions && npm ci && npm run build)
+
     if [[ ! -d ~/.local/share/mime/packages ]]; then
       mkdir -p ~/.local/share/mime/packages
     fi
